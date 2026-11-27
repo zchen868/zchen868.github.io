@@ -1138,7 +1138,7 @@ export default function Home() {
           <h2>Resume</h2>
           <p>Download the full PDF for a concise version of my education, experience, and project work.</p>
         </div>
-        <a className="button primary" href="/Zhenyu_Chen_resume.pdf">Download PDF</a>
+        <a className="button primary" href="/Zhenyu_Chen_CV_2026.pdf">Download PDF</a>
       </section>
 
       <div className="section-divider" />

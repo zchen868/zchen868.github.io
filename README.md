@@ -62,5 +62,5 @@ The repository includes a GitHub Actions workflow that builds the Next.js static
 Key assets live in `public/`, including:
 
 - `avatar-kuromi.jpg`
-- `Zhenyu_Chen_resume.pdf`
+- `Zhenyu_Chen_CV_2026.pdf`
 - pastel water and ripple background images
