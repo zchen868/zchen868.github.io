@@ -5,31 +5,142 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type P
 const navItems = [
   ["About", "#about"],
   ["Education", "#education"],
-  ["Experience", "#experience"],
   ["Research", "#research"],
+  ["Experience", "#experience"],
   ["Projects", "#projects"],
-  ["Skills", "#skills"],
   ["CV", "#resume"],
   ["Contact", "#contact"],
 ]
 
-const skills = {
-  Modeling: ["Rhino 3D", "Grasshopper", "OpenFOAM", "Butterfly", "Pachyderm", "Pygame"],
-  Languages: ["Java", "Python", "SQL", "TypeScript", "JavaScript", "R", "HTML", "CSS"],
-  "AI / ML": ["PyTorch", "TensorFlow", "Scikit-Learn", "OpenCV", "Pandas", "NumPy", "FAISS", "LoRA / QLoRA"],
-  Frameworks: ["React", "FastAPI", "Node.js", "Spring Boot", "Cypress", "JUnit"],
-  Platforms: ["AWS Lambda", "DynamoDB", "EventBridge", "S3", "Git", "Linux", "MySQL", "PostgreSQL"],
-  Evaluation: ["Adversarial Robustness", "LLM Evaluation", "Benchmark Design", "Statistical Analysis", "Matplotlib"],
+type Project = {
+  name: string
+  repo?: string
+  summary: string
+  tags: string[]
+  image: string
+  caption: string
+  finding?: string
+  gallery?: { src: string; caption: string }[]
+  source?: string
+  report?: string
+  visual?: "policy" | "segmentation"
 }
 
-const projects = [
+const projects: Project[] = [
+  {
+    name: "Semantic Segmentation for Urban Scenes",
+    repo: "https://github.com/zchen868/Computer-Vision",
+    summary: "Compared a simple segmentation network and PSPNet on CamVid's 11 semantic classes. Investigated ImageNet pretraining, data augmentation, pyramid pooling, and auxiliary loss, with qualitative inspection of street-scene predictions.",
+    tags: ["Computer Vision", "PyTorch", "PSPNet", "CamVid"],
+    image: "cv-segmentation-6-0.png",
+    caption: "PSPNet qualitative predictions and reference labels for street scenes.",
+    finding: "Validation mIoU increased from 0.4154 for the unpretrained baseline to 0.5676 with pretraining and augmentation. The reported no-PPM configuration reached 0.5858; adding PPM did not improve that result. Small classes such as signs and poles remained difficult.",
+    gallery: [{ src: "cv-segmentation-5-0.png", caption: "Baseline segmentation: street image, predicted classes, and reference labels." }],
+    visual: "segmentation",
+  },
+  {
+    name: "Scene Recognition with CNNs & Transfer Learning",
+    repo: "https://github.com/zchen868/Computer-Vision",
+    summary: "Trained a convolutional scene classifier and evaluated data augmentation, normalization, dropout, network depth, and batch normalization. Compared the resulting SimpleNet with a fine-tuned pretrained ResNet and inspected class-level confusion.",
+    tags: ["Computer Vision", "CNN", "ResNet", "Transfer Learning"],
+    image: "cv-scene-7-1.png",
+    caption: "Training and validation accuracy for the fine-tuned ResNet scene classifier.",
+    finding: "The reported final validation accuracy was 0.57 for SimpleNetFinal and 0.8513 for ResNet. Confusion-matrix inspection helped identify visually similar scene classes and ambiguous indoor examples.",
+    gallery: [{ src: "cv-scene-4-1.png", caption: "SimpleNetFinal accuracy history." }, { src: "cv-scene-8-0.png", caption: "Scene-classification confusion matrix for the final ResNet model." }],
+  },
+  {
+    name: "Camera Calibration, Epipolar Geometry & RANSAC",
+    repo: "https://github.com/zchen868/Computer-Vision",
+    summary: "Estimated camera projection matrices and camera centers from 3D-to-2D correspondences. Computed fundamental matrices and used RANSAC to estimate geometry in the presence of outliers, visualizing inlier correspondences and epipolar constraints.",
+    tags: ["Computer Vision", "Camera Calibration", "RANSAC", "Multi-view Geometry"],
+    image: "cv-geometry-5-0.png",
+    caption: "Epipolar lines across a calibrated image pair.",
+    gallery: [{ src: "cv-geometry-2-1.png", caption: "Actual image points compared with projected 3D points." }, { src: "cv-geometry-8-0.png", caption: "Notre Dame feature correspondences retained after RANSAC estimation." }],
+  },
+  {
+    name: "Local Feature Detection & SIFT-style Matching",
+    repo: "https://github.com/zchen868/Computer-Vision",
+    summary: "Implemented Harris interest-point detection, non-maximum suppression, normalized patch descriptors, SIFT-style gradient histograms, and distance-ratio matching. Compared matches across Notre Dame, Mount Rushmore, and a challenging Gaudí image pair.",
+    tags: ["Computer Vision", "Harris Corners", "SIFT", "Feature Matching"],
+    image: "cv-matching-12-0.png",
+    caption: "SIFT-style feature matches on the Mount Rushmore image pair.",
+    finding: "The report records 0.960265 matching accuracy for the Mount Rushmore SIFT configuration. Performance varied across image pairs, with the large viewpoint and scale differences in the Gaudí pair remaining challenging.",
+    gallery: [{ src: "cv-matching-11-1.png", caption: "SIFT-style matching on Notre Dame." }, { src: "cv-matching-9-0.png", caption: "Normalized-patch matching for comparison." }],
+  },
+  {
+    name: "Image Filtering & Multi-scale Hybrid Images",
+    repo: "https://github.com/zchen868/Computer-Vision",
+    summary: "Implemented spatial convolution and Gaussian filtering in NumPy, then combined low-frequency content from one image with high-frequency content from another. Compared NumPy and PyTorch implementations and explored how cutoff frequency changes perception across viewing scales.",
+    tags: ["Computer Vision", "NumPy", "PyTorch", "Image Processing"],
+    image: "cv-hybrid-6-0.png",
+    caption: "Motorcycle/bicycle hybrid viewed at progressively smaller scales.",
+    gallery: [{ src: "cv-hybrid-6-1.png", caption: "Plane/bird hybrid across viewing scales." }, { src: "cv-hybrid-7-0.png", caption: "Portrait hybrid showing the contribution of low and high spatial frequencies." }],
+  },
+  {
+    name: "Neural Networks from Scratch: Learning & Capacity",
+    summary: "Implemented perceptron computations, sigmoid activation derivatives, and neural-network learning in Python. Evaluated handwritten pen-digit and car-evaluation datasets with repeated restarts and hidden-layer width sweeps, reporting means and variability rather than a single run.",
+    tags: ["AI Foundations", "Python", "Neural Networks", "Experimental Analysis"],
+    image: "ai-neural-4.jpg",
+    caption: "Pen-digit classification accuracy versus hidden-layer width.",
+    finding: "The repeated-restart experiment reports mean accuracy of approximately 0.9041 on pen data and 0.986 on car data. Width-sweep results showed diminishing gains as the hidden layer grew.",
+    gallery: [{ src: "ai-neural-7.jpg", caption: "Car-evaluation classification accuracy across hidden-layer widths." }],
+  },
+  {
+    name: "Search & Tabular Reinforcement Learning Agents",
+    summary: "Implemented depth-first search, breadth-first search, uniform-cost search, and A* in a Pacman environment. Explored value iteration and tabular Q-learning with epsilon-greedy action selection, reward updates, and terminal-state handling in the accompanying reinforcement-learning tasks.",
+    tags: ["AI Foundations", "Search", "A*", "Q-learning", "MDP"],
+    image: "ai-search-maze.png",
+    caption: "Pacman maze and explored search states (environment illustration).",
+    gallery: [{ src: "ai-q-learning-environment.png", caption: "Gridworld state-action values for tabular reinforcement learning (environment illustration)." }],
+  },
+  {
+    name: "ActiveRec: Interactive Movie Recommendation",
+    repo: "https://github.com/zchen868/data-visual-analytics-projects",
+    summary: "Team project combining an attention-enhanced NeuMF recommender with a D3.js interface and Flask backend. Users filter by genre and adjust eight PCA component weights to explore how latent preferences change their top-10 movie recommendations. Evaluated on MovieLens 1M.",
+    tags: ["Neural Collaborative Filtering", "D3.js", "Flask", "PCA"],
+    image: "activerec-interface.png",
+    caption: "Preference controls and dynamically ranked movie recommendations.",
+    finding: "Reported Hit Ratio: 0.8075; NDCG: 0.55. Eight principal components retained about 90% of variance. In a five-participant study, usability and perceived control each averaged 4.8/5; this small study is exploratory.",
+    gallery: [
+      { src: "activerec-training.png", caption: "NDCG and Hit Ratio during recommender training." },
+    ],
+    source: "CSE 6242 team poster and final report; Ruiqi Xie, Yu Zheng, Yelu Wang, Zhenyu Chen, Annie Yang.",
+    report: "/research/activerec-report.pdf",
+  },
+  {
+    name: "PolicyMind: A Multi-task LLM for Policy Documents",
+    repo: "https://github.com/zchen868/deep-learning-projects",
+    summary: "Team project combining policy classification and retrieval-augmented question answering. Adapted Llama-3.2-3B-Instruct with 4-bit quantization and LoRA, using 10,822 policy observations with 50 binary labels. A retrieval workflow over 314 national strategy documents provides context for long-document questions.",
+    tags: ["LLM", "LoRA", "4-bit Quantization", "RAG", "Multi-label Classification"],
+    image: "policymind-metrics.png",
+    caption: "Micro-averaged precision, recall, and F1 before and after adaptation.",
+    finding: "Fine-tuning increased micro-F1 from 0.1686 to 0.6010, with micro-precision 0.6998 and micro-recall 0.5267. Retrieval-augmented Q&A complements the classification model.",
+    visual: "policy",
+    source: "CS 7643 final presentation; Huanzhong Jia, Linhao Bai, Zhenyu Chen, Liming Liu.",
+  },
+  {
+    name: "Epidemic Spread Modeling: Behavior, Climate & Policy",
+    summary: "Team simulation project combining agent-based, network, and environmental models. Agents move between two regions in susceptible, infected, recovered, and vaccinated states. The model incorporates temperature, humidity, virus mutation, vaccination, and infection-triggered lockdowns to explore what-if scenarios.",
+    tags: ["Python", "Agent-based Modeling", "SIRV", "Visual Analytics"],
+    image: "epidemic-lockdown.png",
+    caption: "Spatial agent states and strain counts during a lockdown scenario.",
+    finding: "Visualized regional epidemic curves and new infections per frame alongside spatial agent dynamics. The results illustrate the model's behavior under its assumptions; they are not a calibrated forecast of real-world infections.",
+    gallery: [
+      { src: "epidemic-concept.png", caption: "Conceptual model connecting movement, infection, recovery, vaccination, and environmental effects." },
+      { src: "epidemic-start.png", caption: "Early simulation state before substantial transmission." },
+      { src: "epidemic-later.png", caption: "Later simulation state after the lockdown phase." },
+      { src: "epidemic-comparison.jpg", caption: "Susceptible, infected, and recovered trajectories in the two regions." },
+      { src: "epidemic-incidence.jpg", caption: "New infections per frame in the illustrated simulation run." },
+    ],
+    source: "CSE 6730 final presentation; Haochen Yang, Huanzhong Jia, Jiatong Ren, Wenxi Hu, Zhenyu Chen, Zhongyu Zhou.",
+  },
   {
     name: "Adversarial Attacks and Training for ResNet-50",
     repo: "https://github.com/zchen868/machine-learning-security-projects",
     summary: "Studied geometric perturbation bounds and PGD attacks on pretrained ResNet-50. Built an adversarial fine-tuning pipeline with 1,000 ImageNet images and a 1:1 mix of clean and adversarial examples.",
     tags: ["PyTorch", "Adversarial ML", "ImageNet"],
-    image: "resnet-results.png",
-    caption: "Reported classification accuracy on a 300-image ImageNet subset.",
+    image: "resnet-adversarial-sweep.png",
+    caption: "Adversarial-image accuracy across perturbation budgets (20 iterations, batch size 100).",
   },
   {
     name: "Embedding Poisoning Backdoor Attacks on BERT",
@@ -44,18 +155,25 @@ const projects = [
     repo: "https://github.com/zchen868/machine-learning-security-projects",
     summary: "Evaluated 20 response prefixes on 100 harmful-text examples per configuration, combining selected prefixes with GCG-optimized suffixes. Found that prefix perplexity did not reliably predict target-text reproduction.",
     tags: ["LLM Safety", "GCG", "Robustness Evaluation"],
-    image: "jailbreak-results.png",
-    caption: "Peak target-text reproduction rates, rather than a general safety benchmark.",
+    image: "jailbreak-slide17-0.png",
+    caption: "Best target-text reproduction rates across three language models.",
+    gallery: [
+      { src: "jailbreak-slide11-0.png", caption: "Prefix-only repetition rates for Llama-2." },
+      { src: "jailbreak-slide12-0.png", caption: "Llama-2 prefix and optimized-suffix effectiveness across candidate prefixes." },
+      { src: "jailbreak-slide14-0.png", caption: "Prefix perplexity versus prefix-suffix repetition rate for Llama-2." },
+      { src: "jailbreak-slide15-0.png", caption: "Qwen: prefix effectiveness across the evaluated configurations." },
+      { src: "jailbreak-slide16-0.png", caption: "Llama-3: prefix effectiveness across the evaluated configurations." },
+    ],
   },
   {
     name: "Textbook MCQ Generation and LLM Evaluation",
     repo: "https://github.com/zchen868/finance-textbook-llm-evaluation",
     summary: "Built a Scrapy and GPT-4o-mini pipeline to generate four-option questions through keypoint distortion. Evaluated 338 questions; accuracy was 53.2% on the 263 questions meeting completeness and task-type criteria.",
     tags: ["NLP", "LLM Evaluation", "Benchmark Design"],
-    image: "mcq-results.png",
-    caption: "Reported model accuracy by question type. Charts redrawn from CV results.",
+    image: "mcq-feature-branching.png",
+    caption: "Feature branching generates a reference answer and misleading alternatives by modifying selected answer features.",
   },
-]
+].filter((project) => !["Scene Recognition with CNNs & Transfer Learning", "Local Feature Detection & SIFT-style Matching", "Image Filtering & Multi-scale Hybrid Images"].includes(project.name)) as Project[]
 
 const research = [
   {
@@ -63,6 +181,7 @@ const research = [
     subtitle: "CFD Modeling to Reduce COVID-19 Risk",
     methods: ["Rhino 3D", "Grasshopper", "Butterfly", "OpenFOAM"],
     summary: "Compared airflow and cough-particle trajectories across 54 scenarios varying room dimensions, cough direction, and window configurations.",
+    approach: "Varied three room sizes, three cough directions, and six window layouts, then compared additional inlet-velocity settings to examine how geometry and airflow changed particle transport.",
     finding: "Simulated dispersion was broader when outlet openings outnumbered inlet openings. Larger rooms showed weaker ventilation effects on particle motion; higher inlet velocity strengthened those effects.",
     metric: "54 simulation scenarios",
     images: [
@@ -76,26 +195,31 @@ const research = [
     subtitle: "Effects of Building Finishings on Noise Levels",
     methods: ["Rhino 3D", "Grasshopper", "Pachyderm"],
     summary: "Modeled nine floor and wall/ceiling material combinations to compare reverberation time in an open-plan workplace with focus and conference rooms.",
+    approach: "Built the office geometry from a GTRI reference layout and used literature-derived absorption, scattering, and transparency coefficients. Positioned the sound source and receiver diagonally across the open office, separated by partitions.",
     finding: "Linoleum flooring with plaster finishes produced the lowest average modeled reverberation time, approximately 10% below the wood/brick combination.",
     metric: "9 material combinations",
     images: [
-      { src: "acoustics-model.png", caption: "Original workplace geometry used for the acoustic simulations." },
+      { src: "acoustics-model.png", caption: "Workplace geometry and simulated acoustic paths." },
       { src: "acoustics-results.png", caption: "Reverberation-time comparison across frequencies and materials." },
+      { src: "acoustics-grasshopper.png", caption: "Parametric workflow for acoustic simulation." },
+      { src: "acoustics-carpet-brick.png", caption: "Frequency-dependent reverberation with carpet and brick finishes." },
+      { src: "acoustics-wood-brick.png", caption: "Frequency-dependent reverberation with wood and brick finishes." },
     ],
-    source: "Acoustics final paper, pp. 4 and 8",
+    source: "Acoustics final paper, pp. 4 and 8; final presentation, slides 11 and 16. Material-selection findings follow the final paper and CV.",
   },
   {
     title: "Surface Transmission in Shared Meeting Spaces",
     subtitle: "COVID-19 Fomite Spread on a Conference Table",
     methods: ["Python", "Pygame", "Stochastic Simulation", "Data Analysis"],
     summary: "Built an 11-seat conference-table simulation with randomized touch frequencies. Evaluated eight combinations of table material, meeting duration, and meeting frequency across 240 simulation runs.",
+    approach: "Randomized the initially infected agent's seat and modeled 25-35 surface contacts per hour. Only the first meeting included an infected agent; later meetings modeled contact with residual contamination on the shared table.",
     finding: "Mean modeled infection counts ranged from 3.53 to 6.73. Wood tables with 30-minute meetings twice per day had the lowest mean in the tested scenarios.",
     metric: "240 simulation runs",
     images: [
       { src: "fomite-model.png", caption: "First-meeting simulation with an infected agent at the shared table." },
-      { src: "fomite-followup.png", caption: "A later meeting with healthy agents and residual surface contamination." },
+      { src: "fomite-workflow.jpg", caption: "Scenario design linking meeting schedules and surface materials to modeled exposure." },
     ],
-    source: "Fomite final paper, pp. 5 and 6",
+    source: "Fomite final paper, pp. 5 and 6; final presentation, slides 6 and 11",
   },
 ]
 
@@ -103,52 +227,70 @@ const experience = [
   {
     role: "AI Evaluation Engineer Intern",
     company: "Powabase.ai",
+    logo: "/powabase-logo.png",
+    logoShape: "square",
     location: "Remote",
     date: "Mar 2026 - Aug 2026",
     points: [
       "Built an Agentic AI evaluation platform for knowledge-base integration, agent orchestration, benchmark execution, and LLM-as-a-Judge evaluation.",
-      "Created knowledge-ingestion pipelines and multi-agent retrieval, reasoning, and response workflows, reducing manual evaluation effort by approximately 90%.",
+      "Created knowledge-ingestion pipelines using Powabase APIs to support external knowledge retrieval for AI agents.",
+      "Designed multi-agent workflows for retrieval, reasoning, and response generation; automated benchmarking reduced manual evaluation effort by approximately 90%.",
       "Improved agent answer accuracy by 30% through benchmark-driven prompt engineering.",
     ],
   },
   {
     role: "AI Engineer Intern",
     company: "Georgia Tech Infrastructure and Sustainability Department",
+    logo: "/georgia-tech-is-logo.png",
+    logoShape: "department",
     location: "Atlanta, GA",
     date: "Aug 2025 - Dec 2025",
     points: [
       "Deployed a Microsoft Copilot Studio chatbot for more than 1,000 monthly operational inquiries across 50+ university service processes.",
-      "Built Power Automate and SharePoint intake and tracking workflows, reducing repetitive-task time by more than 25%.",
+      "Built Power Automate and SharePoint workflows for structured form submission, centralized request tracking, and automated service routing.",
+      "Connected more than 50 university service processes, reducing time spent on repetitive tasks by more than 25%.",
     ],
   },
   {
     role: "Software Developer Intern",
     company: "Amazon Robotics LLC",
+    logo: "/amazon-robotics-logo.png",
+    logoShape: "amazon",
     location: "Boston, MA",
     date: "Jul 2023 - Dec 2023",
     points: [
       "Developed a fulfillment lane-assignment recommendation system, reducing processing latency by approximately 40%.",
-      "Built an event-driven pipeline using AWS Lambda, EventBridge, SQS, DynamoDB, and CloudWatch.",
-      "Integrated Cypress UI regression tests into AWS CI/CD workflows, reducing regression-testing time by approximately 70%.",
+      "Built event-driven pipelines with AWS Lambda, EventBridge, SQS, and DynamoDB to process operational data, synchronize forecasts, and automate recommendations.",
+      "Optimized data access through DynamoDB caching and developed Cypress UI regression tests for core application workflows.",
+      "Developed CI/CD test integration and reduced regression-testing time by approximately 70%, as reported in my CV. Expanded unit tests across seven files and authored 10 Cypress tests for navigation, search, filters, and core application workflows.",
     ],
   },
   {
     role: "Software Developer Intern",
     company: "Boke Technology",
+    logo: "/boke-logo.png",
+    logoShape: "square",
     location: "Shanghai, China",
     date: "Jun 2024 - Aug 2024",
     points: [
-      "Built React and TypeScript modules for tournament, player, leaderboard, and match result management.",
-      "Integrated REST APIs and built Recharts dashboards for tournament analytics.",
+      "Built React and TypeScript frontend modules for player management, leaderboards, and match results in a poker tournament management platform.",
+      "Implemented REST API integrations for tournament creation, player-profile editing, and real-time scoreboards.",
+      "Created Recharts dashboards for tournament participation, player rankings, prize distribution, and performance metrics.",
+      "Implemented search, filtering, sorting, pagination, and responsive layouts throughout the administrative dashboards.",
     ],
   },
   {
     role: "Product Management Intern",
     company: "MessageGears",
+    logo: "/messagegears-logo.png",
+    logoShape: "message",
     location: "Atlanta, GA",
     date: "Jan 2023 - May 2023",
     points: [
-      "Authored PRDs and user stories, created wireframes, coordinated Agile delivery, and supported UAT for product releases.",
+      "Authored 15+ product requirement documents and user stories in Jira, defining functional and non-functional requirements from business workflows.",
+      "Worked with UI/UX designers on dozens of Figma wireframes and interactive prototypes for requirement reviews and engineering delivery.",
+      "Coordinated product, design, and engineering work across two to three Agile sprints, tracking release timelines and end-to-end delivery.",
+      "Conducted functional testing and user acceptance testing, tracked defects in Jira, and worked with engineers to validate fixes.",
     ],
   },
 ]
@@ -185,6 +327,11 @@ const education = [
 ]
 
 type ContactStatus = "idle" | "loading" | "success"
+
+function HighlightedContribution({ text }: { text: string }) {
+  const pattern = /(approximately \d+%|more than \d+[\d,]*|\d+[\d,]*(?:\.\d+)?%|15\+|10 Cypress tests|seven files|two to three Agile sprints|Agentic AI evaluation platform|multi-agent workflows|knowledge-ingestion pipelines|benchmark-driven prompt engineering|Microsoft Copilot Studio|Power Automate|SharePoint|AWS Lambda|EventBridge|SQS|DynamoDB|Cypress|CI\/CD|React|TypeScript|REST API integrations|Recharts|Figma|Jira|user acceptance testing)/gi
+  return <>{text.split(pattern).map((part, index) => index % 2 ? <strong className={/\d|seven|two to three/i.test(part) ? "experience-metric" : "experience-tech"} key={index}>{part}</strong> : part)}</>
+}
 
 const floatingPetals = [
   { x: 5, y: 8, size: 0.86, tint: "pink" },
@@ -1045,7 +1192,7 @@ export default function Home() {
       <div id="top" className="academic-layout">
         <aside className="academic-profile" aria-label="Personal profile">
           <div className="profile-orb">
-            <img src="/avatar-kuromi.jpg" alt="Zhenyu Chen's profile avatar" />
+            <img src="/zhenyu-portrait.jpg" alt="Portrait of Zhenyu Chen" />
           </div>
           <h1>Zhenyu Chen</h1>
           <p className="profile-name">Bella Chen</p>
@@ -1058,21 +1205,21 @@ export default function Home() {
           </div>
           <div className="profile-interests">
             <h2>Research Interests</h2>
-            <ul><li>AI-assisted BIM &amp; digital twins</li><li>Computational modeling</li><li>Trustworthy AI</li><li>LLM &amp; agent evaluation</li></ul>
+            <ul><li>Machine Learning</li><li>Trustworthy AI</li><li>LLMs and AI Agents</li><li>Computational Modeling</li><li>AI for Science and Engineering</li></ul>
           </div>
         </aside>
         <div className="academic-content">
 
       <section id="about" className="section-pad split-section">
-        <div data-reveal>
-          <h2>About Me</h2>
-        </div>
         <div className="body-copy" data-reveal>
           <p>
-            I hold an M.S. in Computer Science with a Machine Learning specialization and a B.S. in Computer Science from Georgia Tech. My research interests span AI-assisted Building Information Modeling, digital twins, computational modeling, and trustworthy AI. Through Georgia Tech's Vertically Integrated Projects program, I studied indoor airflow, workplace acoustics, and surface transmission under the supervision of Dr. Paula Gómez at the Georgia Tech Research Institute.
+            Hello! I am <strong>Zhenyu (Bella) Chen</strong>. I received my <strong>M.S. in Computer Science, specializing in Machine Learning</strong>, and B.S. in Computer Science from <a className="intro-highlight" href="#education">Georgia Tech</a>. My research interests span <strong className="intro-highlight">Machine Learning, Computational Modeling, and AI for Science and Engineering</strong>, with a focus on <strong className="intro-pink">Trustworthy AI, LLMs and AI Agents</strong>.
           </p>
-          <p>I connect this interdisciplinary modeling experience with work on adversarial robustness, language-model evaluation, and agentic AI systems, alongside industry experience building AI applications and cloud services.</p>
+          <p className="science-statement">I care about <strong className="intro-pink">AI4Science</strong>, where coding meets a good cause.</p>
+          <p>As an undergraduate researcher in Georgia Tech's <strong>Vertically Integrated Projects</strong> program, I studied <strong>indoor airflow, workplace acoustics, and surface transmission</strong> under the supervision of <strong className="intro-highlight">Dr. Paula Gómez</strong> at the Georgia Tech Research Institute. My work combines simulation, programming, and data analysis to investigate indoor environmental health and comfort.</p>
+          <p>I also explore <strong className="intro-pink">adversarial robustness and language-model evaluation</strong>, and bring industry experience building agentic AI platforms, enterprise assistants, and cloud systems.</p>
           <a className="academic-cv-link" href="/Zhenyu_Chen_CV_2026-11-30.pdf">Download my CV</a>
+          <div className="collaboration-note">I am open to <strong>research collaborations</strong> and conversations about <strong>computational modeling and trustworthy AI</strong>. Please feel free to <a href="mailto:bella2026chen@gmail.com">get in touch</a><span aria-hidden="true"> : )</span></div>
         </div>
       </section>
 
@@ -1084,23 +1231,12 @@ export default function Home() {
           {education.map((item) => (
             <article className="timeline-item education-item" key={`${item.school}-${item.degree}`} data-reveal>
               <div className="timeline-meta"><span>{item.date}</span><span>{item.location}</span></div>
-              <h3>{item.school}</h3>
+              <div className="education-school">
+                <img className="school-logo" src={item.school === "Georgia Institute of Technology" ? "/georgia-tech-logo.png" : "/virginia-tech-logo.png"} alt={item.school === "Georgia Institute of Technology" ? "Georgia Tech logo" : "Virginia Tech logo"} width="64" height="44" />
+                <h3>{item.school}</h3>
+              </div>
               <p className="company">{item.degree}{"focus" in item && item.focus ? `, ${item.focus}` : ""}</p>
               <ul>{item.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section id="experience" className="section-pad experience-section">
-        <h2 data-reveal>Experience</h2>
-        <div className="timeline">
-          {experience.map((item) => (
-            <article className="timeline-item" key={`${item.company}-${item.role}`} data-reveal>
-              <div className="timeline-meta"><span>{item.date}</span><span>{item.location}</span></div>
-              <h3>{item.company}</h3>
-              <p className="company">{item.role}</p>
-              <details className="experience-details"><summary>Selected contributions</summary><ul>{item.points.map((point) => <li key={point}>{point}</li>)}</ul></details>
             </article>
           ))}
         </div>
@@ -1112,35 +1248,63 @@ export default function Home() {
           <p>Undergraduate Researcher · Georgia Tech Vertically Integrated Projects<br />Jan 2022 - May 2024 · Three semesters · Advisor: Dr. Paula Gómez, GTRI</p>
         </div>
         <div className="research-list">
-          {research.map((item, index) => (
+          {research.map((item) => (
             <article className="research-study" key={item.title} data-reveal>
+              <div className="research-study-copy">
               <div className="research-study-heading">
-                <span className="research-index">0{index + 1}</span>
-                <div><p className="section-kicker">{item.subtitle}</p><h3>{item.title}</h3></div>
-                <span className="research-metric">{item.metric}</span>
+                <div className="research-label-row"><span className="research-type">Research Project</span><span>{item.metric}</span></div>
+                <h3>{item.subtitle}</h3>
               </div>
+              <div className="tag-list research-tags">{item.methods.map((method) => <span key={method}>{method}</span>)}</div>
               <div className="research-description">
+                <h4>Short Summary</h4>
                 <p>{item.summary}</p>
-                <p><strong>Key finding.</strong> {item.finding}</p>
+                <p><strong>Model &amp; Method:</strong> {item.approach}</p>
+                <p><strong>Key Findings:</strong> {item.finding}</p>
               </div>
-              <details className="research-figures">
-              <summary>Simulation figures &amp; results</summary>
-              <div className="research-gallery">
+              <div className="research-evidence">
                 {item.images.map((image) => (
                   <figure key={image.src}>
-                    <a href={`/research/${image.src}`} target="_blank" rel="noreferrer" aria-label={`Open full-size figure: ${image.caption}`}>
-                      <img src={`/research/${image.src}`} alt={image.caption} loading="lazy" width="1200" height="800" />
-                    </a>
+                    <a href={`/research/${image.src}`} target="_blank" rel="noreferrer"><img src={`/research/${image.src}`} alt={image.caption} width="1000" height="650" loading="lazy" /></a>
                     <figcaption>{image.caption}</figcaption>
                   </figure>
                 ))}
               </div>
-              </details>
-              <div className="research-footer"><div className="tag-list compact">{item.methods.map((method) => <span key={method}>{method}</span>)}</div><small>Original figures: {item.source}</small></div>
+              </div>
             </article>
           ))}
         </div>
         <p className="research-note">Results describe the simulated scenarios and modeling assumptions, rather than measured real-world health outcomes.</p>
+      </section>
+
+      <section id="experience" className="section-pad experience-section">
+        <h2 data-reveal>Experience</h2>
+        <div className="timeline">
+          {experience.map((item) => (
+            <article className="timeline-item" key={`${item.company}-${item.role}`} data-reveal>
+              <div className="timeline-meta"><span>{item.date}</span><span>{item.location}</span></div>
+              <div className="experience-company">
+                <div className="company-logo-frame"><img className={`company-logo ${item.logoShape}`} src={item.logo} alt={`${item.company} logo`} width="112" height="64" /></div>
+                <div className="experience-company-copy">
+                  <h3>{item.company}</h3>
+                  <p className="company">{item.role}</p>
+                  <ul className="experience-contributions">{item.points.map((point) => <li key={point}><HighlightedContribution text={point} /></li>)}</ul>
+                  {item.company === "Amazon Robotics LLC" && (
+                    <figure className="amazon-outcomes">
+                      <figcaption>UI testing outcomes</figcaption>
+                      <div className="outcome-stats">
+                        <div><strong>84.78%</strong><span>Unit-test coverage</span></div>
+                        <div><strong>10</strong><span>Cypress tests</span></div>
+                        <div><strong>7</strong><span>Test files expanded</span></div>
+                      </div>
+                      <div className="test-workflow" aria-label="High-level test workflow"><span>Code changes</span><span aria-hidden="true">→</span><span>UI regression tests</span><span aria-hidden="true">→</span><span>Test reports</span></div>
+                    </figure>
+                  )}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
       </section>
 
       <div className="section-divider" />
@@ -1148,57 +1312,40 @@ export default function Home() {
       <section id="projects" className="section-pad">
         <div className="section-heading-row" data-reveal>
           <div>
-            <h2>AI &amp; Evaluation Projects</h2>
+            <h2>Selected Academic Projects</h2>
           </div>
           <a className="text-link" href="https://github.com/zchen868">All repositories</a>
         </div>
         <div className="project-grid">
           {projects.map((project) => (
             <article className="project-card" key={project.name} data-reveal>
-              <figure className="project-figure">
-                <a href={`/research/${project.image}`} target="_blank" rel="noreferrer" aria-label={`Open results for ${project.name}`}>
-                  <img src={`/research/${project.image}`} alt={project.caption} loading="lazy" width="1440" height="810" />
-                </a>
-                <figcaption>{project.caption}</figcaption>
-              </figure>
               <div>
                 <h3>{project.name}</h3>
                 <p>{project.summary}</p>
+                {project.finding && <p className="project-finding"><strong>Results &amp; Evaluation.</strong> {project.finding}</p>}
               </div>
               <div className="tag-list compact">
                 {project.tags.map((tag) => <span key={tag}>{tag}</span>)}
               </div>
-              <a className="project-link" href={project.repo}>View on GitHub</a>
+              <div className="project-resource-links">
+                {project.repo && <a className="project-link" href={project.repo}>Repository</a>}
+                {project.report && <a className="project-link" href={project.report}>Final report</a>}
+              </div>
+                <div className="project-evidence">
+                  <div className="evidence-gallery">
+                    {[{ src: project.image, caption: project.caption }, ...(project.gallery ?? [])].map((image) => (
+                      <figure key={image.src}><a href={`/research/${image.src}`} target="_blank" rel="noreferrer"><img src={`/research/${image.src}`} alt={image.caption} loading="lazy" width="1000" height="650" /></a><figcaption>{image.caption}</figcaption></figure>
+                    ))}
+                    {project.visual === "policy" && <figure className="policy-visual"><div className="policy-flow"><h4>PolicyMind</h4><p className="flow-input">Policy documents</p><div className="flow-branches"><div><span>Classification</span><strong>4-bit Llama + LoRA</strong><p>50 policy labels</p></div><div><span>Question answering</span><strong>Document retrieval</strong><p>Context → Llama → Answer</p></div></div></div><figcaption>Parameter-efficient adaptation and retrieval support complementary policy-analysis tasks.</figcaption></figure>}
+                  </div>
+                  {project.visual === "segmentation" && <figure className="segmentation-selection"><div><span>Selected configuration</span><strong>Pretrained backbone + augmentation</strong><p>Without pyramid pooling · Highest validation mIoU among the tested configurations</p></div><div className="selection-score"><strong>0.5858</strong><span>Validation mIoU</span></div></figure>}
+                </div>
             </article>
           ))}
         </div>
-        <p className="research-note">Academic project charts are redrawn from the results reported in my CV. Additional work in deep learning, computer vision, databases, and visual analytics is available on GitHub.</p>
-        <details className="additional-projects">
-          <summary>More engineering &amp; coursework projects</summary>
-          <div className="additional-project-links">
-            <a href="https://github.com/zchen868/deep-learning-projects">Deep Learning</a>
-            <a href="https://github.com/zchen868/natural-language-processing-projects">Natural Language Processing</a>
-            <a href="https://github.com/zchen868/Computer-Vision">Computer Vision</a>
-            <a href="https://github.com/zchen868/database-systems-drone-dispatch">Drone Dispatch Database</a>
-            <a href="https://github.com/zchen868/covid-case-fatality-visualizer">COVID Case Fatality Visualizer</a>
-            <a href="https://github.com/zchen868/data-visual-analytics-projects">Data Visual Analytics</a>
-          </div>
-        </details>
       </section>
 
       <div className="section-divider" />
-
-      <section id="skills" className="section-pad">
-        <h2 data-reveal>Technical Skills</h2>
-        <div className="skill-grid">
-          {Object.entries(skills).map(([group, items]) => (
-            <section className="skill-card" key={group} data-reveal>
-              <h3>{group}</h3>
-              <div className="tag-list">{items.map((item) => <span key={item}>{item}</span>)}</div>
-            </section>
-          ))}
-        </div>
-      </section>
 
       <section id="resume" className="section-pad resume-band" data-reveal>
         <div>
