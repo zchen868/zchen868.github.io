@@ -4,7 +4,7 @@ Personal portfolio site for Zhenyu (Bella) Chen, built with Next.js, React, Type
 
 ## Overview
 
-This site presents my background in AI engineering, software development, machine learning, and full-stack systems. It includes sections for About, Skills, Projects, Education, Experience, Resume, and Contact.
+This site presents my research in computational modeling, indoor environmental health, and trustworthy AI, alongside academic projects and industry experience. Sections include About, Research, Skills, Projects, Education, Experience, CV, and Contact.
 
 Live site: https://zchen868.github.io/
 
@@ -12,9 +12,10 @@ Live site: https://zchen868.github.io/
 
 - Interactive pastel water-refraction background with pointer-driven ripple effects
 - Responsive single-page portfolio layout
-- Project cards linked to selected GitHub repositories
+- Three illustrated VIP research studies with original figures extracted from the final papers
+- Academic AI project results redrawn from the supplied CV, linked to GitHub repositories
 - Education and experience timelines
-- Downloadable resume PDF
+- Downloadable CV with a versioned filename to avoid stale browser caches
 - Contact form that opens a prefilled email draft
 - Static export for GitHub Pages hosting
 
@@ -62,5 +63,8 @@ The repository includes a GitHub Actions workflow that builds the Next.js static
 Key assets live in `public/`, including:
 
 - `avatar-kuromi.jpg`
-- `Zhenyu_Chen_CV_2026.pdf`
+- `Zhenyu_Chen_CV_2026-11-30.pdf`
+- `research/`: six original paper figures and four charts of CV-reported results
 - pastel water and ripple background images
+
+Figure provenance: ventilation figures come from `Final Report.pdf` (pages 6 and 10), acoustics figures from `Final Paper.pdf` (pages 4 and 8), and fomite figures from `Fomite Group Final Paper.pdf` (pages 5 and 6). The four academic-project charts visualize results from the November 30, 2026 CV; they are not original experimental screenshots. `scripts/prepare-research-assets.py` records the extraction and plotting steps and uses local source paths.

@@ -2,8 +2,8 @@ import type { Metadata } from "next"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "Zhenyu Chen | AI & Software Engineer",
-  description: "Portfolio of Zhenyu Chen, featuring AI, machine learning, software engineering, and database systems projects.",
+  title: "Zhenyu Chen | Computational Modeling & Trustworthy AI",
+  description: "Zhenyu Chen's research in indoor environmental modeling, AI-assisted built environments, adversarial robustness, and language-model evaluation.",
 }
 
 export default function RootLayout({

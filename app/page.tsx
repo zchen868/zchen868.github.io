@@ -4,104 +4,132 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type P
 
 const navItems = [
   ["About", "#about"],
+  ["Research", "#research"],
   ["Skills", "#skills"],
   ["Projects", "#projects"],
   ["Education", "#education"],
   ["Experience", "#experience"],
-  ["Resume", "#resume"],
+  ["CV", "#resume"],
   ["Contact", "#contact"],
 ]
 
 const skills = {
+  Modeling: ["Rhino 3D", "Grasshopper", "OpenFOAM", "Butterfly", "Pachyderm", "Pygame"],
   Languages: ["Java", "Python", "SQL", "TypeScript", "JavaScript", "R", "HTML", "CSS"],
   "AI / ML": ["PyTorch", "TensorFlow", "Scikit-Learn", "OpenCV", "Pandas", "NumPy", "FAISS", "LoRA / QLoRA"],
   Frameworks: ["React", "FastAPI", "Node.js", "Spring Boot", "Cypress", "JUnit"],
   Platforms: ["AWS Lambda", "DynamoDB", "EventBridge", "S3", "Git", "Linux", "MySQL", "PostgreSQL"],
+  Evaluation: ["Adversarial Robustness", "LLM Evaluation", "Benchmark Design", "Statistical Analysis", "Matplotlib"],
 }
 
 const projects = [
   {
-    name: "Deep Learning Projects",
-    repo: "https://github.com/zchen868/deep-learning-projects",
-    summary: "Neural networks from scratch, CNNs, Transformers, GANs, and diffusion models.",
-    tags: ["PyTorch", "Transformers", "GAN", "Diffusion", "CNN"],
-  },
-  {
-    name: "Natural Language Processing Projects",
-    repo: "https://github.com/zchen868/natural-language-processing-projects",
-    summary: "Logistic regression, neural text classification, attention models, and Transformer machine translation with preserved model weights.",
-    tags: ["NLP", "Attention", "Machine Translation", "Git LFS"],
-  },
-  {
-    name: "Machine Learning Security Projects",
+    name: "Adversarial Attacks and Training for ResNet-50",
     repo: "https://github.com/zchen868/machine-learning-security-projects",
-    summary: "Course projects exploring ML security topics such as adversarial behavior, poisoning, and robustness.",
-    tags: ["ML Security", "Python", "Adversarial ML"],
+    summary: "Studied geometric perturbation bounds and PGD attacks on pretrained ResNet-50. Built an adversarial fine-tuning pipeline with 1,000 ImageNet images and a 1:1 mix of clean and adversarial examples.",
+    tags: ["PyTorch", "Adversarial ML", "ImageNet"],
+    image: "resnet-results.png",
+    caption: "Reported classification accuracy on a 300-image ImageNet subset.",
   },
   {
-    name: "Computer Vision Projects",
-    repo: "https://github.com/zchen868/Computer-Vision",
-    summary: "Image filtering, feature matching, scene recognition, camera geometry, and recognition pipelines.",
-    tags: ["Computer Vision", "OpenCV", "PyTorch"],
+    name: "Embedding Poisoning Backdoor Attacks on BERT",
+    repo: "https://github.com/zchen868/machine-learning-security-projects",
+    summary: "Implanted a sentiment-classification backdoor by updating only the trigger embedding with gradient masking and L2 norm preservation. Retained 91.59% clean accuracy, compared with a 93.35% baseline.",
+    tags: ["BERT", "SST-2", "Hugging Face"],
+    image: "bert-results.png",
+    caption: "Target-label prediction on triggered inputs and retained clean accuracy.",
   },
   {
-    name: "Database Systems: Drone Dispatch",
-    repo: "https://github.com/zchen868/database-systems-drone-dispatch",
-    summary: "MySQL schema, stored procedures, and JavaFX prototype for a drone-based retail dispatch system.",
-    tags: ["MySQL", "Stored Procedures", "JavaFX", "JDBC"],
+    name: "Vocabulary-Aware Prefix Jailbreaks for Aligned LLMs",
+    repo: "https://github.com/zchen868/machine-learning-security-projects",
+    summary: "Evaluated 20 response prefixes on 100 harmful-text examples per configuration, combining selected prefixes with GCG-optimized suffixes. Found that prefix perplexity did not reliably predict target-text reproduction.",
+    tags: ["LLM Safety", "GCG", "Robustness Evaluation"],
+    image: "jailbreak-results.png",
+    caption: "Peak target-text reproduction rates, rather than a general safety benchmark.",
   },
   {
-    name: "COVID Case Fatality Visualizer",
-    repo: "https://github.com/zchen868/covid-case-fatality-visualizer",
-    summary: "Java GUI for comparing COVID-19 case fatality ratios across states and demographic groups.",
-    tags: ["Java", "GUI", "Data Visualization"],
-  },
-  {
-    name: "Finance Textbook LLM Evaluation",
+    name: "Textbook MCQ Generation and LLM Evaluation",
     repo: "https://github.com/zchen868/finance-textbook-llm-evaluation",
-    summary: "Financial reasoning benchmark built from open-source textbook material for evaluating LLM performance.",
-    tags: ["LLM Evaluation", "Benchmark", "Python"],
+    summary: "Built a Scrapy and GPT-4o-mini pipeline to generate four-option questions through keypoint distortion. Evaluated 338 questions; accuracy was 53.2% on the 263 questions meeting completeness and task-type criteria.",
+    tags: ["NLP", "LLM Evaluation", "Benchmark Design"],
+    image: "mcq-results.png",
+    caption: "Reported model accuracy by question type. Charts redrawn from CV results.",
+  },
+]
+
+const research = [
+  {
+    title: "Natural Ventilation & Airborne Particle Dispersion",
+    subtitle: "CFD Modeling to Reduce COVID-19 Risk",
+    methods: ["Rhino 3D", "Grasshopper", "Butterfly", "OpenFOAM"],
+    summary: "Compared airflow and cough-particle trajectories across 54 scenarios varying room dimensions, cough direction, and window configurations.",
+    finding: "Simulated dispersion was broader when outlet openings outnumbered inlet openings. Larger rooms showed weaker ventilation effects on particle motion; higher inlet velocity strengthened those effects.",
+    metric: "54 simulation scenarios",
+    images: [
+      { src: "ventilation-scenarios.png", caption: "Window configurations and simulated cough-particle trajectories." },
+      { src: "ventilation-velocity.png", caption: "Higher-inlet-velocity simulations across window layouts." },
+    ],
+    source: "Ventilation report, pp. 6 and 10",
   },
   {
-    name: "Data Visual Analytics Projects",
-    repo: "https://github.com/zchen868/data-visual-analytics-projects",
-    summary: "Visualization and analytics coursework projects combining data processing, dashboards, and analytical storytelling.",
-    tags: ["Data Visualization", "Analytics", "Python"],
+    title: "Workplace Acoustics & Material Selection",
+    subtitle: "Effects of Building Finishings on Noise Levels",
+    methods: ["Rhino 3D", "Grasshopper", "Pachyderm"],
+    summary: "Modeled nine floor and wall/ceiling material combinations to compare reverberation time in an open-plan workplace with focus and conference rooms.",
+    finding: "Linoleum flooring with plaster finishes produced the lowest average modeled reverberation time, approximately 10% below the wood/brick combination.",
+    metric: "9 material combinations",
+    images: [
+      { src: "acoustics-model.png", caption: "Original workplace geometry used for the acoustic simulations." },
+      { src: "acoustics-results.png", caption: "Reverberation-time comparison across frequencies and materials." },
+    ],
+    source: "Acoustics final paper, pp. 4 and 8",
+  },
+  {
+    title: "Surface Transmission in Shared Meeting Spaces",
+    subtitle: "COVID-19 Fomite Spread on a Conference Table",
+    methods: ["Python", "Pygame", "Stochastic Simulation", "Data Analysis"],
+    summary: "Built an 11-seat conference-table simulation with randomized touch frequencies. Evaluated eight combinations of table material, meeting duration, and meeting frequency across 240 simulation runs.",
+    finding: "Mean modeled infection counts ranged from 3.53 to 6.73. Wood tables with 30-minute meetings twice per day had the lowest mean in the tested scenarios.",
+    metric: "240 simulation runs",
+    images: [
+      { src: "fomite-model.png", caption: "First-meeting simulation with an infected agent at the shared table." },
+      { src: "fomite-followup.png", caption: "A later meeting with healthy agents and residual surface contamination." },
+    ],
+    source: "Fomite final paper, pp. 5 and 6",
   },
 ]
 
 const experience = [
   {
     role: "AI Evaluation Engineer Intern",
-    company: "Powabase",
+    company: "Powabase.ai",
     location: "Remote",
-    date: "Apr 2025 - Present",
+    date: "Mar 2026 - Aug 2026",
     points: [
       "Built an Agentic AI evaluation platform for knowledge-base integration, agent orchestration, benchmark execution, and LLM-as-a-Judge evaluation.",
-      "Supported 500+ benchmark samples and reduced manual evaluation effort by approximately 90%.",
+      "Created knowledge-ingestion pipelines and multi-agent retrieval, reasoning, and response workflows, reducing manual evaluation effort by approximately 90%.",
       "Improved agent answer accuracy by 30% through benchmark-driven prompt engineering.",
     ],
   },
   {
-    role: "AI Application Engineer Intern",
+    role: "AI Engineer Intern",
     company: "Georgia Tech Infrastructure and Sustainability Department",
     location: "Atlanta, GA",
     date: "Aug 2025 - Dec 2025",
     points: [
-      "Developed an enterprise AI assistant with Microsoft Copilot Studio across HR, IT, equipment requests, and internal service workflows.",
-      "Built 50+ conversational workflows with trigger phrases, variables, forms, and conditional routing.",
-      "Created JSONL fine-tuning datasets for Azure OpenAI, improving workflow routing accuracy by approximately 9%.",
+      "Deployed a Microsoft Copilot Studio chatbot for more than 1,000 monthly operational inquiries across 50+ university service processes.",
+      "Built Power Automate and SharePoint intake and tracking workflows, reducing repetitive-task time by more than 25%.",
     ],
   },
   {
     role: "Software Developer Intern",
-    company: "Amazon",
+    company: "Amazon Robotics LLC",
     location: "Boston, MA",
     date: "Jul 2023 - Dec 2023",
     points: [
-      "Developed a real-time optimization system for fulfillment-center package routing and fluid lane assignment.",
+      "Developed a fulfillment lane-assignment recommendation system, reducing processing latency by approximately 40%.",
       "Built an event-driven pipeline using AWS Lambda, EventBridge, SQS, DynamoDB, and CloudWatch.",
-      "Implemented Cypress UI regression testing and integrated it into AWS-based CI/CD workflows.",
+      "Integrated Cypress UI regression tests into AWS CI/CD workflows, reducing regression-testing time by approximately 70%.",
     ],
   },
   {
@@ -131,20 +159,28 @@ const education = [
     focus: "Machine Learning",
     school: "Georgia Institute of Technology",
     location: "Atlanta, GA",
-    date: "Dec 2025",
+    date: "Jan 2025 - Dec 2025",
     details: [
       "GPA 4.0",
-      "Relevant Coursework: Deep Learning, Natural Language Processing, Data and Visual Analytics",
+      "BS/MS Pathway; Selected Coursework: Deep Learning, Natural Language Processing, Machine Learning, Computer Vision",
     ],
   },
   {
     degree: "Bachelor of Science in Computer Science",
     school: "Georgia Institute of Technology",
     location: "Atlanta, GA",
-    date: "Dec 2024",
+    date: "Aug 2021 - Dec 2024",
     details: [
-      "Relevant Coursework: Computer Organization & Program, Computer Vision, Data Structures & Algorithms",
+      "GPA 3.60/4.00",
+      "Selected Coursework: Computer Organization & Program, Computer Vision, Design & Analysis of Algorithms",
     ],
+  },
+  {
+    degree: "Studies in Statistics & Computational Modeling and Data Analytics",
+    school: "Virginia Polytechnic Institute and State University",
+    location: "Blacksburg, VA",
+    date: "Sep 2019 - May 2021",
+    details: ["Double major coursework; GPA 3.83/4.00"],
   },
 ]
 
@@ -988,7 +1024,7 @@ export default function Home() {
       [`Name: ${sender}`, `Email: ${email}`, "", message].join("\n"),
     )
 
-    window.location.href = `mailto:zchen868@gatech.edu?subject=${subject}&body=${body}`
+    window.location.href = `mailto:bella2026chen@gmail.com?subject=${subject}&body=${body}`
     setContactStatus("success")
     setContactForm({ name: "", email: "", message: "" })
   }
@@ -1011,14 +1047,14 @@ export default function Home() {
           <div className="profile-orb" aria-hidden="true">
             <img src="/avatar-kuromi.jpg" alt="" />
           </div>
-          <p className="eyebrow">AI Engineer · Software Developer · CS @ Georgia Tech</p>
+          <p className="eyebrow">Computational Modeling · Trustworthy AI · Georgia Tech</p>
           <h1>Zhenyu (Bella) Chen</h1>
           <p className="hero-text">
-            I build AI evaluation systems, full-stack applications, and machine learning projects that connect research ideas with usable products.
+            I explore how computational modeling and trustworthy AI can help us understand built environments and build more reliable intelligent systems.
           </p>
           <div className="hero-actions">
-            <a className="button primary" href="#resume">View Resume</a>
-            <a className="button secondary" href="#projects">Projects ↓</a>
+            <a className="button primary" href="#research">Explore Research</a>
+            <a className="button secondary" href="#resume">View CV</a>
             <a className="button ghost" href="#contact">Contact ↓</a>
           </div>
         </div>
@@ -1036,15 +1072,53 @@ export default function Home() {
         </div>
         <div className="body-copy" data-reveal>
           <p>
-            I hold an M.S. in Computer Science with a Machine Learning specialization from Georgia Tech, along with a B.S. in Computer Science. My work spans agent evaluation platforms, enterprise AI assistants, AWS backend systems, frontend dashboards, and applied machine learning projects.
+            I hold an M.S. in Computer Science with a Machine Learning specialization and a B.S. in Computer Science from Georgia Tech. My research interests span AI-assisted Building Information Modeling, digital twins, computational modeling, and trustworthy AI. Through Georgia Tech's Vertically Integrated Projects program, I studied indoor airflow, workplace acoustics, and surface transmission under the supervision of Dr. Paula Gómez at the Georgia Tech Research Institute.
           </p>
+          <p>I connect this interdisciplinary modeling experience with work on adversarial robustness, language-model evaluation, and agentic AI systems, alongside industry experience building AI applications and cloud services.</p>
           <div className="info-list">
-            <div data-reveal><span>Current Focus</span><strong>Agentic AI evaluation, RAG systems, and applied machine learning</strong></div>
+            <div data-reveal><span>Research Interests</span><strong>AI-assisted BIM · Digital twins · Computational modeling · Trustworthy AI</strong></div>
             <div data-reveal><span>Education</span><strong>Georgia Tech · M.S. CS, Machine Learning</strong></div>
             <div data-reveal><span>Location</span><strong>Atlanta, GA</strong></div>
-            <div data-reveal><span>Highlight</span><strong>500+ benchmark samples · 90% manual effort reduced</strong></div>
+            <div data-reveal><span>Research Experience</span><strong>Indoor environmental health and comfort · Georgia Tech VIP</strong></div>
           </div>
         </div>
+      </section>
+
+      <div className="section-divider" />
+
+      <section id="research" className="section-pad research-section">
+        <div className="research-intro" data-reveal>
+          <p className="section-kicker">Selected Research</p>
+          <h2>Modeling the Built Environment</h2>
+          <p>Undergraduate Researcher · Georgia Tech Vertically Integrated Projects<br />Jan 2022 - May 2024 · Three semesters · Advisor: Dr. Paula Gómez, GTRI</p>
+        </div>
+        <div className="research-list">
+          {research.map((item, index) => (
+            <article className="research-study" key={item.title} data-reveal>
+              <div className="research-study-heading">
+                <span className="research-index">0{index + 1}</span>
+                <div><p className="section-kicker">{item.subtitle}</p><h3>{item.title}</h3></div>
+                <span className="research-metric">{item.metric}</span>
+              </div>
+              <div className="research-description">
+                <p>{item.summary}</p>
+                <p><strong>Key finding.</strong> {item.finding}</p>
+              </div>
+              <div className="research-gallery">
+                {item.images.map((image) => (
+                  <figure key={image.src}>
+                    <a href={`/research/${image.src}`} target="_blank" rel="noreferrer" aria-label={`Open full-size figure: ${image.caption}`}>
+                      <img src={`/research/${image.src}`} alt={image.caption} loading="lazy" width="1200" height="800" />
+                    </a>
+                    <figcaption>{image.caption}</figcaption>
+                  </figure>
+                ))}
+              </div>
+              <div className="research-footer"><div className="tag-list compact">{item.methods.map((method) => <span key={method}>{method}</span>)}</div><small>Original figures: {item.source}</small></div>
+            </article>
+          ))}
+        </div>
+        <p className="research-note">Results describe the simulated scenarios and modeling assumptions, rather than measured real-world health outcomes.</p>
       </section>
 
       <div className="section-divider" />
@@ -1068,13 +1142,19 @@ export default function Home() {
       <section id="projects" className="section-pad">
         <div className="section-heading-row" data-reveal>
           <div>
-            <h2>Projects</h2>
+            <h2>AI &amp; Evaluation Projects</h2>
           </div>
           <a className="text-link" href="https://github.com/zchen868">All repositories</a>
         </div>
         <div className="project-grid">
           {projects.map((project) => (
             <article className="project-card" key={project.name} data-reveal>
+              <figure className="project-figure">
+                <a href={`/research/${project.image}`} target="_blank" rel="noreferrer" aria-label={`Open results for ${project.name}`}>
+                  <img src={`/research/${project.image}`} alt={project.caption} loading="lazy" width="1440" height="810" />
+                </a>
+                <figcaption>{project.caption}</figcaption>
+              </figure>
               <div>
                 <h3>{project.name}</h3>
                 <p>{project.summary}</p>
@@ -1086,6 +1166,18 @@ export default function Home() {
             </article>
           ))}
         </div>
+        <p className="research-note">Academic project charts are redrawn from the results reported in my CV. Additional work in deep learning, computer vision, databases, and visual analytics is available on GitHub.</p>
+        <details className="additional-projects">
+          <summary>More engineering &amp; coursework projects</summary>
+          <div className="additional-project-links">
+            <a href="https://github.com/zchen868/deep-learning-projects">Deep Learning</a>
+            <a href="https://github.com/zchen868/natural-language-processing-projects">Natural Language Processing</a>
+            <a href="https://github.com/zchen868/Computer-Vision">Computer Vision</a>
+            <a href="https://github.com/zchen868/database-systems-drone-dispatch">Drone Dispatch Database</a>
+            <a href="https://github.com/zchen868/covid-case-fatality-visualizer">COVID Case Fatality Visualizer</a>
+            <a href="https://github.com/zchen868/data-visual-analytics-projects">Data Visual Analytics</a>
+          </div>
+        </details>
       </section>
 
       <div className="section-divider" />
@@ -1135,10 +1227,10 @@ export default function Home() {
 
       <section id="resume" className="section-pad resume-band" data-reveal>
         <div>
-          <h2>Resume</h2>
-          <p>Download the full PDF for a concise version of my education, experience, and project work.</p>
+          <h2>Curriculum Vitae</h2>
+          <p>Research experience, academic projects, education, and industry experience.</p>
         </div>
-        <a className="button primary" href="/Zhenyu_Chen_CV_2026.pdf">Download PDF</a>
+        <a className="button primary" href="/Zhenyu_Chen_CV_2026-11-30.pdf">Download CV</a>
       </section>
 
       <div className="section-divider" />
@@ -1151,7 +1243,7 @@ export default function Home() {
             Have a question, collaboration idea, or role that fits my work? Send a note and I will get back to you soon.
           </p>
           <div className="contact-links">
-            <a href="mailto:zchen868@gatech.edu">Email</a>
+            <a href="mailto:bella2026chen@gmail.com">Email</a>
             <a href="https://www.linkedin.com/in/zhenyu-chen-53955823b/">LinkedIn</a>
             <a href="https://github.com/zchen868">GitHub</a>
           </div>
