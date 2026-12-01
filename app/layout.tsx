@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import "./globals.css"
+import "./academic.css"
 
 export const metadata: Metadata = {
   title: "Zhenyu Chen | Computational Modeling & Trustworthy AI",

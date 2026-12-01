@@ -4,11 +4,11 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type P
 
 const navItems = [
   ["About", "#about"],
-  ["Research", "#research"],
-  ["Skills", "#skills"],
-  ["Projects", "#projects"],
   ["Education", "#education"],
   ["Experience", "#experience"],
+  ["Research", "#research"],
+  ["Projects", "#projects"],
+  ["Skills", "#skills"],
   ["CV", "#resume"],
   ["Contact", "#contact"],
 ]
@@ -1030,11 +1030,11 @@ export default function Home() {
   }
 
   return (
-    <main onPointerMoveCapture={handleWaterMove} onPointerDownCapture={handleWaterPress}>
+    <main className="academic-home" onPointerMoveCapture={handleWaterMove} onPointerDownCapture={handleWaterPress}>
       <WaterRefraction />
 
       <nav className="nav-shell" aria-label="Primary navigation">
-        <a className="brand" href="#top">ZC</a>
+        <a className="brand" href="#top">Home</a>
         <div className="nav-links">
           {navItems.map(([label, href]) => (
             <a key={label} href={href}>{label}</a>
@@ -1042,54 +1042,73 @@ export default function Home() {
         </div>
       </nav>
 
-      <section id="top" className="hero section-pad">
-        <div className="hero-copy hero-enter">
-          <div className="profile-orb" aria-hidden="true">
-            <img src="/avatar-kuromi.jpg" alt="" />
+      <div id="top" className="academic-layout">
+        <aside className="academic-profile" aria-label="Personal profile">
+          <div className="profile-orb">
+            <img src="/avatar-kuromi.jpg" alt="Zhenyu Chen's profile avatar" />
           </div>
-          <p className="eyebrow">Computational Modeling · Trustworthy AI · Georgia Tech</p>
-          <h1>Zhenyu (Bella) Chen</h1>
-          <p className="hero-text">
-            I explore how computational modeling and trustworthy AI can help us understand built environments and build more reliable intelligent systems.
-          </p>
-          <div className="hero-actions">
-            <a className="button primary" href="#research">Explore Research</a>
-            <a className="button secondary" href="#resume">View CV</a>
-            <a className="button ghost" href="#contact">Contact ↓</a>
+          <h1>Zhenyu Chen</h1>
+          <p className="profile-name">Bella Chen</p>
+          <p className="profile-affiliation">M.S. Computer Science<br />Georgia Institute of Technology</p>
+          <a className="profile-email" href="mailto:bella2026chen@gmail.com">bella2026chen@gmail.com</a>
+          <div className="profile-links">
+            <a href="https://github.com/zchen868">GitHub</a>
+            <a href="https://www.linkedin.com/in/zhenyu-chen-53955823b/">LinkedIn</a>
+            <a href="/Zhenyu_Chen_CV_2026-11-30.pdf">CV</a>
           </div>
-        </div>
-      </section>
-
-      <div className="section-divider" />
+          <div className="profile-interests">
+            <h2>Research Interests</h2>
+            <ul><li>AI-assisted BIM &amp; digital twins</li><li>Computational modeling</li><li>Trustworthy AI</li><li>LLM &amp; agent evaluation</li></ul>
+          </div>
+        </aside>
+        <div className="academic-content">
 
       <section id="about" className="section-pad split-section">
         <div data-reveal>
           <h2>About Me</h2>
-          <div className="profile-links">
-            <a href="https://github.com/zchen868">GitHub →</a>
-            <a href="https://www.linkedin.com/in/zhenyu-chen-53955823b/">LinkedIn →</a>
-          </div>
         </div>
         <div className="body-copy" data-reveal>
           <p>
             I hold an M.S. in Computer Science with a Machine Learning specialization and a B.S. in Computer Science from Georgia Tech. My research interests span AI-assisted Building Information Modeling, digital twins, computational modeling, and trustworthy AI. Through Georgia Tech's Vertically Integrated Projects program, I studied indoor airflow, workplace acoustics, and surface transmission under the supervision of Dr. Paula Gómez at the Georgia Tech Research Institute.
           </p>
           <p>I connect this interdisciplinary modeling experience with work on adversarial robustness, language-model evaluation, and agentic AI systems, alongside industry experience building AI applications and cloud services.</p>
-          <div className="info-list">
-            <div data-reveal><span>Research Interests</span><strong>AI-assisted BIM · Digital twins · Computational modeling · Trustworthy AI</strong></div>
-            <div data-reveal><span>Education</span><strong>Georgia Tech · M.S. CS, Machine Learning</strong></div>
-            <div data-reveal><span>Location</span><strong>Atlanta, GA</strong></div>
-            <div data-reveal><span>Research Experience</span><strong>Indoor environmental health and comfort · Georgia Tech VIP</strong></div>
-          </div>
+          <a className="academic-cv-link" href="/Zhenyu_Chen_CV_2026-11-30.pdf">Download my CV</a>
         </div>
       </section>
 
       <div className="section-divider" />
 
+      <section id="education" className="section-pad education-section">
+        <h2 data-reveal>Education</h2>
+        <div className="timeline">
+          {education.map((item) => (
+            <article className="timeline-item education-item" key={`${item.school}-${item.degree}`} data-reveal>
+              <div className="timeline-meta"><span>{item.date}</span><span>{item.location}</span></div>
+              <h3>{item.school}</h3>
+              <p className="company">{item.degree}{"focus" in item && item.focus ? `, ${item.focus}` : ""}</p>
+              <ul>{item.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="experience" className="section-pad experience-section">
+        <h2 data-reveal>Experience</h2>
+        <div className="timeline">
+          {experience.map((item) => (
+            <article className="timeline-item" key={`${item.company}-${item.role}`} data-reveal>
+              <div className="timeline-meta"><span>{item.date}</span><span>{item.location}</span></div>
+              <h3>{item.company}</h3>
+              <p className="company">{item.role}</p>
+              <details className="experience-details"><summary>Selected contributions</summary><ul>{item.points.map((point) => <li key={point}>{point}</li>)}</ul></details>
+            </article>
+          ))}
+        </div>
+      </section>
+
       <section id="research" className="section-pad research-section">
         <div className="research-intro" data-reveal>
-          <p className="section-kicker">Selected Research</p>
-          <h2>Modeling the Built Environment</h2>
+          <h2>Research Experience</h2>
           <p>Undergraduate Researcher · Georgia Tech Vertically Integrated Projects<br />Jan 2022 - May 2024 · Three semesters · Advisor: Dr. Paula Gómez, GTRI</p>
         </div>
         <div className="research-list">
@@ -1104,6 +1123,8 @@ export default function Home() {
                 <p>{item.summary}</p>
                 <p><strong>Key finding.</strong> {item.finding}</p>
               </div>
+              <details className="research-figures">
+              <summary>Simulation figures &amp; results</summary>
               <div className="research-gallery">
                 {item.images.map((image) => (
                   <figure key={image.src}>
@@ -1114,27 +1135,12 @@ export default function Home() {
                   </figure>
                 ))}
               </div>
+              </details>
               <div className="research-footer"><div className="tag-list compact">{item.methods.map((method) => <span key={method}>{method}</span>)}</div><small>Original figures: {item.source}</small></div>
             </article>
           ))}
         </div>
         <p className="research-note">Results describe the simulated scenarios and modeling assumptions, rather than measured real-world health outcomes.</p>
-      </section>
-
-      <div className="section-divider" />
-
-      <section id="skills" className="section-pad">
-        <h2 data-reveal>Technical toolkit</h2>
-        <div className="skill-grid">
-          {Object.entries(skills).map(([group, items]) => (
-            <section className="skill-card" key={group} data-reveal>
-              <h3>{group}</h3>
-              <div className="tag-list">
-                {items.map((item) => <span key={item}>{item}</span>)}
-              </div>
-            </section>
-          ))}
-        </div>
       </section>
 
       <div className="section-divider" />
@@ -1182,48 +1188,17 @@ export default function Home() {
 
       <div className="section-divider" />
 
-      <section id="education" className="section-pad education-section">
-        <h2 data-reveal>Education</h2>
-        <div className="timeline">
-          {education.map((item) => (
-            <article className="timeline-item education-item" key={`${item.school}-${item.degree}`} data-reveal>
-              <div className="timeline-meta">
-                <span>{item.date}</span>
-                <span>{item.location}</span>
-              </div>
-              <h3>{item.degree}</h3>
-              {"focus" in item && item.focus ? <p className="education-focus">{item.focus}</p> : null}
-              <p className="company">{item.school}</p>
-              <ul>
-                {item.details.map((detail) => <li key={detail}>{detail}</li>)}
-              </ul>
-            </article>
+      <section id="skills" className="section-pad">
+        <h2 data-reveal>Technical Skills</h2>
+        <div className="skill-grid">
+          {Object.entries(skills).map(([group, items]) => (
+            <section className="skill-card" key={group} data-reveal>
+              <h3>{group}</h3>
+              <div className="tag-list">{items.map((item) => <span key={item}>{item}</span>)}</div>
+            </section>
           ))}
         </div>
       </section>
-
-      <div className="section-divider" />
-
-      <section id="experience" className="section-pad experience-section">
-        <h2 data-reveal>Experience</h2>
-        <div className="timeline">
-          {experience.map((item) => (
-            <article className="timeline-item" key={`${item.company}-${item.role}`} data-reveal>
-              <div className="timeline-meta">
-                <span>{item.date}</span>
-                <span>{item.location}</span>
-              </div>
-              <h3>{item.role}</h3>
-              <p className="company">{item.company}</p>
-              <ul>
-                {item.points.map((point) => <li key={point}>{point}</li>)}
-              </ul>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <div className="section-divider" />
 
       <section id="resume" className="section-pad resume-band" data-reveal>
         <div>
@@ -1302,6 +1277,9 @@ export default function Home() {
           </form>
         )}
       </section>
+        <footer className="academic-footer">© {new Date().getFullYear()} Zhenyu Chen</footer>
+        </div>
+      </div>
     </main>
   )
 }

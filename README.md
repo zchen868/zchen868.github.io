@@ -11,7 +11,7 @@ Live site: https://zchen868.github.io/
 ## Features
 
 - Interactive pastel water-refraction background with pointer-driven ripple effects
-- Responsive single-page portfolio layout
+- Responsive academic layout with a sticky profile sidebar and compact content sections, inspired by the Luka homepage template
 - Three illustrated VIP research studies with original figures extracted from the final papers
 - Academic AI project results redrawn from the supplied CV, linked to GitHub repositories
 - Education and experience timelines
@@ -68,3 +68,5 @@ Key assets live in `public/`, including:
 - pastel water and ripple background images
 
 Figure provenance: ventilation figures come from `Final Report.pdf` (pages 6 and 10), acoustics figures from `Final Paper.pdf` (pages 4 and 8), and fomite figures from `Fomite Group Final Paper.pdf` (pages 5 and 6). The four academic-project charts visualize results from the November 30, 2026 CV; they are not original experimental screenshots. `scripts/prepare-research-assets.py` records the extraction and plotting steps and uses local source paths.
+
+Layout reference: https://wzsyyh.github.io/luka-homepage-template/. The existing background palette and water-refraction implementation are preserved. Academic layout rules live in `app/academic.css`.
